@@ -3,280 +3,539 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pi Camera - Node.js</title>
+    <title>Pi Camera</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a24;
+            --text-primary: #e4e4e7;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --accent: #22d3ee;
+            --accent-dim: #0891b2;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --error: #f87171;
+            --border: #27272a;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
             min-height: 100vh;
-            padding: 20px;
+            line-height: 1.5;
         }
-        
-        .container {
+
+        .app {
             max-width: 1400px;
             margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 24px;
         }
-        
+
         header {
-            text-align: center;
-            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
         }
-        
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
         h1 {
-            color: #333;
-            margin-bottom: 5px;
-            font-size: 2.5em;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
         }
-        
-        .subtitle {
-            color: #666;
-            font-size: 1.1em;
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
         }
-        
-        .main-content {
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            transition: background 0.3s;
+        }
+
+        .status-dot.connected { background: var(--success); box-shadow: 0 0 8px var(--success); }
+        .status-dot.disconnected { background: var(--error); }
+        .status-dot.connecting { background: var(--warning); animation: pulse 1s infinite; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .main-grid {
             display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
+            grid-template-columns: 1fr 320px;
+            gap: 24px;
         }
-        
-        @media (max-width: 968px) {
-            .main-content {
-                grid-template-columns: 1fr;
-            }
+
+        @media (max-width: 1024px) {
+            .main-grid { grid-template-columns: 1fr; }
         }
-        
-        .video-section {
-            background: #000;
-            border-radius: 15px;
+
+        .video-container {
+            background: var(--bg-secondary);
+            border-radius: 16px;
             overflow: hidden;
             position: relative;
-            min-height: 400px;
+            aspect-ratio: 4/3;
+            border: 1px solid var(--border);
         }
-        
+
         #streamImg {
             width: 100%;
-            height: auto;
+            height: 100%;
+            object-fit: contain;
             display: block;
         }
-        
-        .stream-status {
+
+        .stream-overlay {
             position: absolute;
-            top: 15px;
-            right: 15px;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.9em;
-            background: #48bb78;
-            color: white;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
         }
-        
-        .controls-section {
+
+        .stream-overlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .stream-overlay-content {
+            text-align: center;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .stream-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stream-badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        .stream-badge.error .dot { background: var(--error); animation: none; }
+        .stream-badge.reconnecting .dot { background: var(--warning); }
+
+        .sidebar {
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 16px;
         }
-        
-        .control-group {
-            background: #f7fafc;
+
+        .panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
             padding: 20px;
-            border-radius: 10px;
         }
-        
-        .control-group h3 {
-            margin-bottom: 15px;
-            color: #2d3748;
-            font-size: 1.1em;
+
+        .panel-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 16px;
         }
-        
-        button {
+
+        .btn {
             width: 100%;
             padding: 14px 20px;
-            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
             border: none;
             border-radius: 8px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            font-weight: 600;
-            margin-bottom: 10px;
-            background: #48bb78;
-            color: white;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
-        
-        button:hover {
-            background: #38a169;
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+            box-shadow: 0 8px 24px rgba(34, 211, 238, 0.3);
         }
-        
-        .status-message {
-            padding: 15px;
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--border);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn .spinner-small {
+            width: 16px;
+            height: 16px;
+            border-width: 2px;
+            margin: 0;
+        }
+
+        .status-bar {
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
             border-radius: 8px;
-            margin-bottom: 20px;
-            font-weight: 600;
-            background: #bee3f8;
-            color: #2c5282;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 44px;
         }
-        
+
+        .status-bar.success { background: rgba(74, 222, 128, 0.1); color: var(--success); }
+        .status-bar.error { background: rgba(248, 113, 113, 0.1); color: var(--error); }
+
         .captures-section {
-            margin-top: 30px;
+            margin-top: 32px;
         }
-        
-        .captures-section h2 {
-            margin-bottom: 20px;
-            color: #2d3748;
+
+        .captures-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
         }
-        
+
+        .captures-header h2 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+        }
+
+        .capture-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
         .capture-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
         }
-        
+
         .capture-item {
-            border-radius: 10px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
             cursor: pointer;
-            position: relative;
+            transition: all 0.2s;
         }
-        
+
         .capture-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            transform: translateY(-4px);
+            border-color: var(--accent-dim);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
         }
-        
+
         .capture-item img {
             width: 100%;
-            height: auto;
+            aspect-ratio: 16/9;
+            object-fit: cover;
             display: block;
         }
-        
-        .capture-time {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(0,0,0,0.7);
-            color: white;
-            padding: 8px;
-            font-size: 0.85em;
-            text-align: center;
+
+        .capture-info {
+            padding: 12px;
         }
-        
-        .hidden {
-            display: none;
+
+        .capture-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .capture-date {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
         }
     </style>
 </head>
 <body>
-    <div class="container">
+    <div class="app">
         <header>
-            <h1>🎥 Raspberry Pi Camera</h1>
-            <p class="subtitle">Live MJPEG Stream</p>
+            <div class="logo">
+                <div class="logo-icon">📷</div>
+                <h1>Pi Camera</h1>
+            </div>
+            <div class="connection-status">
+                <span class="status-dot" id="connectionDot"></span>
+                <span id="connectionText">Connecting...</span>
+            </div>
         </header>
-        
-        <div id="statusMessage" class="status-message">
-            Stream is live - camera starts automatically when page loads
-        </div>
-        
-        <div class="main-content">
-            <div class="video-section">
+
+        <div class="main-grid">
+            <div class="video-container">
                 <img id="streamImg" src="/stream.mjpg" alt="Camera Stream">
-                <div class="stream-status">● Live</div>
+                <div class="stream-overlay" id="streamOverlay">
+                    <div class="stream-overlay-content">
+                        <div class="spinner"></div>
+                        <p id="overlayText">Connecting to stream...</p>
+                    </div>
+                </div>
+                <div class="stream-badge" id="streamBadge">
+                    <span class="dot"></span>
+                    <span id="streamStatus">Live</span>
+                </div>
             </div>
-            
-            <div class="controls-section">
-                <div class="control-group">
-                    <h3>📸 Capture</h3>
-                    <button onclick="capturePhoto()">
-                        📸 Take Photo (High-Res)
+
+            <div class="sidebar">
+                <div class="panel">
+                    <div class="panel-title">Capture</div>
+                    <button class="btn btn-primary" id="captureBtn" onclick="capturePhoto()">
+                        <span>📸</span>
+                        <span id="captureBtnText">Take Photo</span>
                     </button>
                 </div>
-                
-                <div class="control-group">
-                    <h3>🔄 Stream</h3>
-                    <button onclick="reloadStream()">
-                        🔄 Reload Stream
+
+                <div class="panel">
+                    <div class="panel-title">Stream</div>
+                    <button class="btn btn-secondary" onclick="reloadStream()">
+                        <span>↻</span>
+                        <span>Reload</span>
                     </button>
+                </div>
+
+                <div class="status-bar" id="statusBar">
+                    Ready
                 </div>
             </div>
         </div>
-        
+
         <div class="captures-section">
-            <h2>📷 Recent Captures</h2>
-            <div id="captureGrid" class="capture-grid"></div>
+            <div class="captures-header">
+                <h2>Recent Captures</h2>
+                <span class="capture-count" id="captureCount"></span>
+            </div>
+            <div class="capture-grid" id="captureGrid"></div>
         </div>
     </div>
-    
+
     <script src="/socket.io/socket.io.js"></script>
     <script>
         const socket = io();
-        const streamImg = document.getElementById('streamImg');
-        const statusMessage = document.getElementById('statusMessage');
-        const captureGrid = document.getElementById('captureGrid');
-        
+        const elements = {
+            streamImg: document.getElementById('streamImg'),
+            streamOverlay: document.getElementById('streamOverlay'),
+            overlayText: document.getElementById('overlayText'),
+            streamBadge: document.getElementById('streamBadge'),
+            streamStatus: document.getElementById('streamStatus'),
+            connectionDot: document.getElementById('connectionDot'),
+            connectionText: document.getElementById('connectionText'),
+            captureBtn: document.getElementById('captureBtn'),
+            captureBtnText: document.getElementById('captureBtnText'),
+            statusBar: document.getElementById('statusBar'),
+            captureGrid: document.getElementById('captureGrid'),
+            captureCount: document.getElementById('captureCount')
+        };
+
         let captures = [];
-        
-        // Socket.IO events
+        let isCapturing = false;
+        let streamLoaded = false;
+        let retryTimeout = null;
+
         socket.on('connect', () => {
-            console.log('Connected to server');
+            setConnectionStatus('connected');
             loadCaptures();
         });
-        
+
+        socket.on('disconnect', () => {
+            setConnectionStatus('disconnected');
+        });
+
         socket.on('captureComplete', (data) => {
+            isCapturing = false;
+            elements.captureBtn.disabled = false;
+            elements.captureBtnText.textContent = 'Take Photo';
+
             if (data.success) {
-                showStatus('Photo captured successfully!');
+                showStatus('Photo captured', 'success');
                 captures.unshift(data);
                 updateCaptureGrid();
             } else {
-                showStatus('Failed to capture photo');
+                showStatus(data.error || 'Capture failed', 'error');
             }
         });
-        
-        // Functions
+
+        function setConnectionStatus(status) {
+            elements.connectionDot.className = 'status-dot ' + status;
+            const labels = { connected: 'Connected', disconnected: 'Disconnected', connecting: 'Connecting...' };
+            elements.connectionText.textContent = labels[status] || status;
+        }
+
+        function setStreamStatus(status) {
+            elements.streamBadge.className = 'stream-badge ' + status;
+            const labels = { live: 'Live', error: 'Offline', reconnecting: 'Reconnecting' };
+            elements.streamStatus.textContent = labels[status] || status;
+
+            if (status === 'live') {
+                elements.streamOverlay.classList.remove('visible');
+            } else {
+                elements.streamOverlay.classList.add('visible');
+                elements.overlayText.textContent = status === 'reconnecting' ? 'Reconnecting...' : 'Stream offline';
+            }
+        }
+
         function capturePhoto() {
+            if (isCapturing) return;
+            isCapturing = true;
+            elements.captureBtn.disabled = true;
+            elements.captureBtnText.textContent = 'Capturing...';
+            showStatus('Capturing photo...');
             socket.emit('capture');
-            showStatus('Capturing high-resolution photo...');
         }
-        
+
         function reloadStream() {
-            const cacheBuster = '?t=' + Date.now();
-            streamImg.src = '/stream.mjpg' + cacheBuster;
-            showStatus('Stream reloaded');
+            if (retryTimeout) clearTimeout(retryTimeout);
+            setStreamStatus('reconnecting');
+            streamLoaded = false;
+            elements.streamImg.src = '/stream.mjpg?t=' + Date.now();
         }
-        
-        function showStatus(message) {
-            statusMessage.textContent = message;
-            setTimeout(() => {
-                statusMessage.textContent = 'Stream is live';
-            }, 3000);
+
+        function showStatus(message, type = '') {
+            elements.statusBar.textContent = message;
+            elements.statusBar.className = 'status-bar ' + type;
         }
-        
+
         function updateCaptureGrid() {
-            captureGrid.innerHTML = captures.slice(0, 12).map(capture => {
+            const display = captures.slice(0, 12);
+            elements.captureCount.textContent = captures.length + ' total';
+
+            if (display.length === 0) {
+                elements.captureGrid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📷</div>
+                        <p>No captures yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            elements.captureGrid.innerHTML = display.map(capture => {
                 const date = new Date(capture.timestamp);
                 return `
                     <div class="capture-item" onclick="window.open('${capture.path}', '_blank')">
-                        <img src="${capture.path}" alt="${capture.filename}">
-                        <div class="capture-time">${date.toLocaleTimeString()}</div>
+                        <img src="${capture.path}" alt="${capture.filename}" loading="lazy">
+                        <div class="capture-info">
+                            <div class="capture-time">${date.toLocaleTimeString()}</div>
+                            <div class="capture-date">${date.toLocaleDateString()}</div>
+                        </div>
                     </div>
                 `;
             }).join('');
         }
-        
+
         function loadCaptures() {
             fetch('/api/captures')
                 .then(res => res.json())
@@ -284,17 +543,26 @@
                     captures = data;
                     updateCaptureGrid();
                 })
-                .catch(err => console.error('Failed to load captures:', err));
+                .catch(() => {});
         }
-        
-        // Handle stream errors
-        streamImg.onerror = () => {
-            console.log('Stream error, will retry...');
-            showStatus('Stream disconnected, retrying...');
+
+        elements.streamImg.onload = () => {
+            streamLoaded = true;
+            setStreamStatus('live');
+            if (retryTimeout) clearTimeout(retryTimeout);
         };
-        
-        // Initial load
-        loadCaptures();
+
+        elements.streamImg.onerror = () => {
+            if (!streamLoaded) {
+                setStreamStatus('reconnecting');
+            } else {
+                setStreamStatus('error');
+            }
+            retryTimeout = setTimeout(reloadStream, 3000);
+        };
+
+        setConnectionStatus('connecting');
+        setStreamStatus('reconnecting');
     </script>
 </body>
 </html>
