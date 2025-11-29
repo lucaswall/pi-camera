@@ -1,30 +1,55 @@
-const express = require('express');
-const http = require('http');
-const socketIO = require('socket.io');
-const { spawn } = require('child_process');
-const fs = require('fs');
-const path = require('path');
+import express, { Request, Response } from 'express';
+import http from 'http';
+import { Server as SocketIOServer, Socket } from 'socket.io';
+import { spawn, ChildProcess } from 'child_process';
+import fs from 'fs';
+import path from 'path';
 
 const app = express();
 const server = http.createServer(app);
-const io = socketIO(server);
+const io = new SocketIOServer(server);
 
 const PORT = 8000;
 
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
-const capturesDir = path.join(__dirname, 'captures');
+const capturesDir = path.join(__dirname, '..', 'captures');
 if (!fs.existsSync(capturesDir)) {
-    fs.mkdirSync(capturesDir);
+    fs.mkdirSync(capturesDir, { recursive: true });
 }
 app.use('/captures', express.static(capturesDir));
 
+// Types
+interface StreamClient {
+    res: Response;
+    id: number;
+}
+
+interface CaptureInfo {
+    filename: string;
+    path: string;
+    timestamp: number;
+}
+
+interface CaptureResponse {
+    success: boolean;
+    filename?: string;
+    path?: string;
+    timestamp?: number;
+    error?: string;
+}
+
+interface StreamStatus {
+    active: boolean;
+    clients: number;
+}
+
 // Global camera process for streaming
-let streamingCamera = null;
-let streamClients = [];
+let streamingCamera: ChildProcess | null = null;
+let streamClients: StreamClient[] = [];
 
 // MJPEG stream endpoint
-app.get('/stream.mjpg', (req, res) => {
+app.get('/stream.mjpg', (req: Request, res: Response) => {
     console.log('📹 New stream client connected');
     
     res.writeHead(200, {
@@ -35,7 +60,7 @@ app.get('/stream.mjpg', (req, res) => {
         'Connection': 'close'
     });
 
-    const client = { res, id: Date.now() };
+    const client: StreamClient = { res, id: Date.now() };
     streamClients.push(client);
 
     // Start camera if not already running
@@ -54,7 +79,7 @@ app.get('/stream.mjpg', (req, res) => {
     });
 });
 
-function startCamera() {
+function startCamera(): void {
     console.log('🎥 Starting camera process...');
     
     streamingCamera = spawn('rpicam-vid', [
@@ -72,7 +97,7 @@ function startCamera() {
 
     let frameBuffer = Buffer.alloc(0);
     
-    streamingCamera.stdout.on('data', (chunk) => {
+    streamingCamera.stdout?.on('data', (chunk: Buffer) => {
         frameBuffer = Buffer.concat([frameBuffer, chunk]);
         
         // MJPEG boundary markers
@@ -98,7 +123,8 @@ function startCamera() {
                     client.res.write(frame);
                     client.res.write(endMarker);
                 } catch (err) {
-                    console.error('Error writing to client:', err.message);
+                    const error = err as Error;
+                    console.error('Error writing to client:', error.message);
                 }
             });
             
@@ -111,18 +137,18 @@ function startCamera() {
         }
     });
 
-    streamingCamera.on('close', (code) => {
+    streamingCamera.on('close', (code: number | null) => {
         console.log(`🎥 Camera process exited with code ${code}`);
         streamingCamera = null;
     });
 
-    streamingCamera.on('error', (err) => {
+    streamingCamera.on('error', (err: Error) => {
         console.error('🎥 Camera process error:', err);
         streamingCamera = null;
     });
 }
 
-function stopCamera() {
+function stopCamera(): void {
     if (streamingCamera) {
         console.log('🎥 Stopping camera process...');
         streamingCamera.kill('SIGTERM');
@@ -131,7 +157,7 @@ function stopCamera() {
 }
 
 // Socket.IO for controls
-io.on('connection', (socket) => {
+io.on('connection', (socket: Socket) => {
     console.log('✓ Control client connected:', socket.id);
     
     socket.on('capture', () => {
@@ -150,29 +176,32 @@ io.on('connection', (socket) => {
             stdio: ['ignore', 'pipe', 'ignore']
         });
         
-        capture.on('close', (code) => {
+        capture.on('close', (code: number | null) => {
             if (code === 0) {
                 console.log('✓ Image captured:', filename);
-                socket.emit('captureComplete', {
+                const response: CaptureResponse = {
                     success: true,
                     filename: filename,
                     path: `/captures/${filename}`,
                     timestamp: Date.now()
-                });
+                };
+                socket.emit('captureComplete', response);
             } else {
-                socket.emit('captureComplete', {
+                const response: CaptureResponse = {
                     success: false,
                     error: 'Capture failed'
-                });
+                };
+                socket.emit('captureComplete', response);
             }
         });
     });
     
     socket.on('getStreamStatus', () => {
-        socket.emit('streamStatus', {
+        const status: StreamStatus = {
             active: streamingCamera !== null,
             clients: streamClients.length
-        });
+        };
+        socket.emit('streamStatus', status);
     });
     
     socket.on('disconnect', () => {
@@ -181,22 +210,22 @@ io.on('connection', (socket) => {
 });
 
 // API endpoint to list captures
-app.get('/api/captures', (req, res) => {
+app.get('/api/captures', (_req: Request, res: Response) => {
     fs.readdir(capturesDir, (err, files) => {
         if (err) {
             return res.status(500).json({ error: 'Failed to read captures' });
         }
         
-        const captures = files
+        const captures: CaptureInfo[] = files
             .filter(f => f.endsWith('.jpg'))
             .map(f => ({
                 filename: f,
                 path: `/captures/${f}`,
-                timestamp: fs.statSync(path.join(capturesDir, f)).mtime
+                timestamp: fs.statSync(path.join(capturesDir, f)).mtime.getTime()
             }))
             .sort((a, b) => b.timestamp - a.timestamp);
         
-        res.json(captures);
+        return res.json(captures);
     });
 });
 
