@@ -55,7 +55,8 @@ app.get('/stream.mjpg', (req: Request, res: Response) => {
         const state = getState();
         if (!state.isCapturing) {
             removeClient(client.id);
-            if (getState().clientCount === 0 && getState().streamingCamera) {
+            const updated = getState();
+            if (updated.clientCount === 0 && updated.streamingCamera) {
                 stopCamera();
             }
         }

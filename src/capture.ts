@@ -88,33 +88,25 @@ function runCapture(socket: Socket, restartStream: boolean): void {
 }
 
 function verifyCapture(socket: Socket, filepath: string, filename: string, restartStream: boolean): void {
-    // Brief delay for filesystem sync
-    setTimeout(() => {
-        try {
-            if (!fs.existsSync(filepath)) {
-                finishCapture(socket, { success: false, error: 'File was not created' }, restartStream);
-                return;
-            }
-
-            const stats = fs.statSync(filepath);
-            if (stats.size === 0) {
-                finishCapture(socket, { success: false, error: 'Captured file is empty' }, restartStream);
-                return;
-            }
-
-            console.log(`✓ Captured: ${filename} (${stats.size} bytes)`);
-            finishCapture(socket, {
-                success: true,
-                filename,
-                path: `/captures/${filename}`,
-                timestamp: Date.now()
-            }, restartStream);
-
-        } catch (err) {
-            const message = err instanceof Error ? err.message : 'Unknown error';
-            finishCapture(socket, { success: false, error: `Verification failed: ${message}` }, restartStream);
+    try {
+        const stats = fs.statSync(filepath);
+        if (stats.size === 0) {
+            finishCapture(socket, { success: false, error: 'Captured file is empty' }, restartStream);
+            return;
         }
-    }, 100);
+
+        console.log(`✓ Captured: ${filename} (${stats.size} bytes)`);
+        finishCapture(socket, {
+            success: true,
+            filename,
+            path: `/captures/${filename}`,
+            timestamp: Date.now()
+        }, restartStream);
+
+    } catch (err) {
+        const message = err instanceof Error ? err.message : 'File was not created';
+        finishCapture(socket, { success: false, error: message }, restartStream);
+    }
 }
 
 function finishCapture(socket: Socket, result: CaptureResponse, restartStream: boolean): void {

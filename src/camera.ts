@@ -39,12 +39,10 @@ export function cleanupDisconnectedClients(): void {
 }
 
 function notifyClientsError(message: string): void {
+    console.error(`🎥 Stream error: ${message}`);
     streamClients.forEach(client => {
         try {
-            if (!client.res.headersSent && !client.res.destroyed) {
-                client.res.writeHead(500, { 'Content-Type': 'text/plain' });
-                client.res.end(`Stream error: ${message}`);
-            }
+            if (!client.res.destroyed) client.res.end();
         } catch { /* ignore */ }
     });
     streamClients = [];
@@ -160,19 +158,20 @@ function processFrames(buffer: Buffer<ArrayBufferLike>): Buffer<ArrayBufferLike>
 }
 
 function broadcastFrame(frame: Uint8Array): void {
-    cleanupDisconnectedClients();
+    const activeClients: StreamClient[] = [];
 
     for (const client of streamClients) {
+        if (client.res.destroyed || client.res.closed) continue;
+
         try {
-            if (!client.res.destroyed && !client.res.closed) {
-                client.res.write(MJPEG_BOUNDARY);
-                client.res.write(frame);
-                client.res.write('\r\n');
-            }
-        } catch {
-            removeClient(client.id);
-        }
+            client.res.write(MJPEG_BOUNDARY);
+            client.res.write(frame);
+            client.res.write('\r\n');
+            activeClients.push(client);
+        } catch { /* client will be dropped */ }
     }
+
+    streamClients = activeClients;
 }
 
 export function stopCamera(): void {
