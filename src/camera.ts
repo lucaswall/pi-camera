@@ -12,6 +12,8 @@ let streamingCamera: ChildProcess | null = null;
 let streamClients: StreamClient[] = [];
 let isStartingCamera = false;
 let isCapturing = false;
+let latestFrame: Buffer | null = null;
+let frameCallback: ((frame: Buffer) => void) | null = null;
 
 export function getState() {
     return {
@@ -158,6 +160,12 @@ function processFrames(buffer: Buffer<ArrayBufferLike>): Buffer<ArrayBufferLike>
 }
 
 function broadcastFrame(frame: Uint8Array): void {
+    latestFrame = Buffer.from(frame);
+    
+    if (frameCallback) {
+        frameCallback(latestFrame);
+    }
+
     const activeClients: StreamClient[] = [];
 
     for (const client of streamClients) {
@@ -172,6 +180,14 @@ function broadcastFrame(frame: Uint8Array): void {
     }
 
     streamClients = activeClients;
+}
+
+export function getLatestFrame(): Buffer | null {
+    return latestFrame;
+}
+
+export function onFrame(callback: ((frame: Buffer) => void) | null): void {
+    frameCallback = callback;
 }
 
 export function stopCamera(): void {

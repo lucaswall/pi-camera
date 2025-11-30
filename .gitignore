@@ -7,6 +7,9 @@ yarn-error.log*
 # Captured images (generated content)
 captures/
 
+# Face recognition data (privacy)
+faces.json
+
 # Environment variables
 .env
 .env.local
@@ -52,3 +55,4 @@ build/
 *.js.map
 *.d.ts.map
 
+models/

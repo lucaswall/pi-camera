@@ -18,6 +18,7 @@ Raspberry Pi camera streaming server. Streams MJPEG video via HTTP, captures pho
 ## Workflow Rules
 
 - **Do not commit** to git unless explicitly told to
+- **Do not run the app** (`npm start` or `npm run dev`) unless explicitly told to
 - **Build after changes**: Run `npm run build` to verify TypeScript compiles
 - **Run tests** after changes if the project has test support
 - **Update README.md** if changes make existing documentation outdated

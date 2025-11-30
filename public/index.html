@@ -23,11 +23,7 @@
             --border: #27272a;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Inter', -apple-system, sans-serif;
@@ -37,11 +33,7 @@
             line-height: 1.5;
         }
 
-        .app {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 24px;
-        }
+        .app { max-width: 1400px; margin: 0 auto; padding: 24px; }
 
         header {
             display: flex;
@@ -52,217 +44,218 @@
             border-bottom: 1px solid var(--border);
         }
 
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .logo { display: flex; align-items: center; gap: 12px; }
 
         .logo-icon {
-            width: 40px;
-            height: 40px;
+            width: 40px; height: 40px;
             background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
             border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            display: flex; align-items: center; justify-content: center;
             font-size: 20px;
         }
 
         h1 {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 1.5rem;
-            font-weight: 600;
+            font-size: 1.5rem; font-weight: 600;
             letter-spacing: -0.02em;
         }
 
         .connection-status {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            display: flex; align-items: center; gap: 8px;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            color: var(--text-muted);
+            font-size: 0.8rem; color: var(--text-muted);
         }
 
         .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--text-muted);
-            transition: background 0.3s;
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--text-muted); transition: background 0.3s;
         }
-
         .status-dot.connected { background: var(--success); box-shadow: 0 0 8px var(--success); }
         .status-dot.disconnected { background: var(--error); }
         .status-dot.connecting { background: var(--warning); animation: pulse 1s infinite; }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.4; }
-        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
         .main-grid {
             display: grid;
-            grid-template-columns: 1fr 320px;
+            grid-template-columns: 1fr 360px;
             gap: 24px;
         }
-
-        @media (max-width: 1024px) {
-            .main-grid { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } }
 
         .video-container {
             background: var(--bg-secondary);
-            border-radius: 16px;
-            overflow: hidden;
-            position: relative;
-            aspect-ratio: 4/3;
+            border-radius: 16px; overflow: hidden;
+            position: relative; aspect-ratio: 4/3;
             border: 1px solid var(--border);
         }
 
-        #streamImg {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-        }
+        #streamImg { width: 100%; height: 100%; object-fit: contain; display: block; }
 
         .stream-overlay {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
             background: var(--bg-secondary);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
         }
-
-        .stream-overlay.visible {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .stream-overlay-content {
-            text-align: center;
-        }
+        .stream-overlay.visible { opacity: 1; pointer-events: auto; }
 
         .spinner {
-            width: 48px;
-            height: 48px;
-            border: 3px solid var(--border);
-            border-top-color: var(--accent);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
+            width: 48px; height: 48px;
+            border: 3px solid var(--border); border-top-color: var(--accent);
+            border-radius: 50%; animation: spin 1s linear infinite;
             margin: 0 auto 16px;
         }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         .stream-badge {
-            position: absolute;
-            top: 16px;
-            left: 16px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            position: absolute; top: 16px; left: 16px;
+            display: flex; align-items: center; gap: 6px;
             padding: 6px 12px;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(8px);
+            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px);
             border-radius: 20px;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+            font-size: 0.75rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.05em;
         }
-
         .stream-badge .dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--success);
-            animation: pulse 2s infinite;
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--success); animation: pulse 2s infinite;
         }
-
         .stream-badge.error .dot { background: var(--error); animation: none; }
         .stream-badge.reconnecting .dot { background: var(--warning); }
 
-        .sidebar {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
+        .sidebar { display: flex; flex-direction: column; gap: 16px; }
 
         .panel {
             background: var(--bg-secondary);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
+            border-radius: 12px; padding: 20px;
         }
 
         .panel-title {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.7rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--text-muted);
-            margin-bottom: 16px;
+            font-size: 0.7rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.1em;
+            color: var(--text-muted); margin-bottom: 16px;
         }
 
         .btn {
-            width: 100%;
-            padding: 14px 20px;
+            width: 100%; padding: 12px 16px;
             font-family: 'Inter', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 600;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
+            font-size: 0.9rem; font-weight: 600;
+            border: none; border-radius: 8px; cursor: pointer;
             transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
         }
-
         .btn-primary {
             background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
             color: var(--bg-primary);
         }
-
         .btn-primary:hover:not(:disabled) {
             transform: translateY(-2px);
             box-shadow: 0 8px 24px rgba(34, 211, 238, 0.3);
         }
-
         .btn-secondary {
             background: var(--bg-tertiary);
             color: var(--text-primary);
             border: 1px solid var(--border);
         }
+        .btn-secondary:hover:not(:disabled) { background: var(--border); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-sm { padding: 8px 12px; font-size: 0.8rem; }
+        .btn-danger { background: var(--error); color: white; }
+        .btn-danger:hover:not(:disabled) { background: #ef4444; }
 
-        .btn-secondary:hover:not(:disabled) {
-            background: var(--border);
+        .input {
+            width: 100%; padding: 12px 14px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input:focus { border-color: var(--accent); }
+        .input::placeholder { color: var(--text-muted); }
+
+        .input-group { display: flex; gap: 8px; margin-bottom: 12px; }
+        .input-group .input { flex: 1; }
+
+        .face-detection-box {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 16px;
+            min-height: 60px;
         }
 
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
+        .detected-face {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .detected-face:last-child { border-bottom: none; }
+
+        .face-icon {
+            width: 36px; height: 36px;
+            background: var(--bg-secondary);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+        .face-icon.known { background: rgba(74, 222, 128, 0.2); }
+        .face-icon.unknown { background: rgba(251, 191, 36, 0.2); }
+
+        .face-info { flex: 1; }
+        .face-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .face-confidence {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
         }
 
-        .btn .spinner-small {
-            width: 16px;
-            height: 16px;
-            border-width: 2px;
-            margin: 0;
+        .no-faces {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 8px;
         }
+
+        .registered-faces-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .registered-face {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .registered-face:last-child { border-bottom: none; }
+
+        .registered-face-info { display: flex; align-items: center; gap: 10px; }
+        .registered-face-name { font-weight: 500; }
+        .registered-face-date {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        .delete-btn:hover { background: rgba(248, 113, 113, 0.2); color: var(--error); }
 
         .status-bar {
             padding: 12px 16px;
@@ -270,39 +263,27 @@
             border-radius: 8px;
             font-size: 0.85rem;
             color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
             min-height: 44px;
         }
-
         .status-bar.success { background: rgba(74, 222, 128, 0.1); color: var(--success); }
         .status-bar.error { background: rgba(248, 113, 113, 0.1); color: var(--error); }
 
-        .captures-section {
-            margin-top: 32px;
-        }
+        .captures-section { margin-top: 32px; }
 
         .captures-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            display: flex; align-items: center; justify-content: space-between;
             margin-bottom: 16px;
         }
-
         .captures-header h2 {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
+            font-size: 0.8rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.1em;
             color: var(--text-muted);
         }
 
         .capture-count {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.75rem;
-            color: var(--text-muted);
+            font-size: 0.75rem; color: var(--text-muted);
         }
 
         .capture-grid {
@@ -314,52 +295,32 @@
         .capture-item {
             background: var(--bg-secondary);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            overflow: hidden;
-            cursor: pointer;
-            transition: all 0.2s;
+            border-radius: 12px; overflow: hidden;
+            cursor: pointer; transition: all 0.2s;
         }
-
         .capture-item:hover {
             transform: translateY(-4px);
             border-color: var(--accent-dim);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
         }
-
         .capture-item img {
-            width: 100%;
-            aspect-ratio: 16/9;
-            object-fit: cover;
-            display: block;
+            width: 100%; aspect-ratio: 16/9;
+            object-fit: cover; display: block;
         }
-
-        .capture-info {
-            padding: 12px;
-        }
-
+        .capture-info { padding: 12px; }
         .capture-time {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.75rem;
-            color: var(--text-secondary);
+            font-size: 0.75rem; color: var(--text-secondary);
         }
-
-        .capture-date {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
+        .capture-date { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
 
         .empty-state {
-            text-align: center;
-            padding: 48px 24px;
+            text-align: center; padding: 48px 24px;
             color: var(--text-muted);
         }
+        .empty-state-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.5; }
 
-        .empty-state-icon {
-            font-size: 3rem;
-            margin-bottom: 16px;
-            opacity: 0.5;
-        }
+        .loading-text { color: var(--text-muted); font-size: 0.85rem; }
     </style>
 </head>
 <body>
@@ -391,25 +352,45 @@
             </div>
 
             <div class="sidebar">
+                <!-- Face Detection Panel -->
                 <div class="panel">
-                    <div class="panel-title">Capture</div>
+                    <div class="panel-title">👁️ Detected Faces</div>
+                    <div class="face-detection-box" id="detectedFaces">
+                        <div class="no-faces">No faces detected</div>
+                    </div>
+                </div>
+
+                <!-- Face Registration Panel -->
+                <div class="panel">
+                    <div class="panel-title">🧠 Register Face</div>
+                    <div class="input-group">
+                        <input type="text" class="input" id="faceNameInput" placeholder="Enter name..." maxlength="50">
+                        <button class="btn btn-primary btn-sm" id="registerBtn" onclick="registerFace()">Register</button>
+                    </div>
+                    <div class="registered-faces-list" id="registeredFacesList">
+                        <p class="loading-text">Loading...</p>
+                    </div>
+                </div>
+
+                <!-- Capture Panel -->
+                <div class="panel">
+                    <div class="panel-title">📸 Capture</div>
                     <button class="btn btn-primary" id="captureBtn" onclick="capturePhoto()">
                         <span>📸</span>
                         <span id="captureBtnText">Take Photo</span>
                     </button>
                 </div>
 
+                <!-- Stream Panel -->
                 <div class="panel">
-                    <div class="panel-title">Stream</div>
+                    <div class="panel-title">🔄 Stream</div>
                     <button class="btn btn-secondary" onclick="reloadStream()">
                         <span>↻</span>
                         <span>Reload</span>
                     </button>
                 </div>
 
-                <div class="status-bar" id="statusBar">
-                    Ready
-                </div>
+                <div class="status-bar" id="statusBar">Ready</div>
             </div>
         </div>
 
@@ -437,22 +418,27 @@
             captureBtnText: document.getElementById('captureBtnText'),
             statusBar: document.getElementById('statusBar'),
             captureGrid: document.getElementById('captureGrid'),
-            captureCount: document.getElementById('captureCount')
+            captureCount: document.getElementById('captureCount'),
+            detectedFaces: document.getElementById('detectedFaces'),
+            faceNameInput: document.getElementById('faceNameInput'),
+            registerBtn: document.getElementById('registerBtn'),
+            registeredFacesList: document.getElementById('registeredFacesList')
         };
 
         let captures = [];
+        let registeredFaces = [];
         let isCapturing = false;
+        let isRegistering = false;
         let streamLoaded = false;
         let retryTimeout = null;
 
+        // Socket events
         socket.on('connect', () => {
             setConnectionStatus('connected');
             loadCaptures();
         });
 
-        socket.on('disconnect', () => {
-            setConnectionStatus('disconnected');
-        });
+        socket.on('disconnect', () => setConnectionStatus('disconnected'));
 
         socket.on('captureComplete', (data) => {
             isCapturing = false;
@@ -468,6 +454,35 @@
             }
         });
 
+        socket.on('facesDetected', (faces) => {
+            updateDetectedFaces(faces);
+        });
+
+        socket.on('registeredFaces', (faces) => {
+            registeredFaces = faces;
+            updateRegisteredFacesList();
+        });
+
+        socket.on('faceRegistered', (result) => {
+            isRegistering = false;
+            elements.registerBtn.disabled = false;
+            elements.registerBtn.textContent = 'Register';
+
+            if (result.success) {
+                showStatus('Face registered successfully', 'success');
+                elements.faceNameInput.value = '';
+            } else {
+                showStatus(result.error || 'Registration failed', 'error');
+            }
+        });
+
+        socket.on('faceDeleted', (result) => {
+            if (result.success) {
+                showStatus(`Deleted: ${result.name}`, 'success');
+            }
+        });
+
+        // Functions
         function setConnectionStatus(status) {
             elements.connectionDot.className = 'status-dot ' + status;
             const labels = { connected: 'Connected', disconnected: 'Disconnected', connecting: 'Connecting...' };
@@ -484,6 +499,68 @@
             } else {
                 elements.streamOverlay.classList.add('visible');
                 elements.overlayText.textContent = status === 'reconnecting' ? 'Reconnecting...' : 'Stream offline';
+            }
+        }
+
+        function updateDetectedFaces(faces) {
+            if (!faces || faces.length === 0) {
+                elements.detectedFaces.innerHTML = '<div class="no-faces">No faces detected</div>';
+                return;
+            }
+
+            elements.detectedFaces.innerHTML = faces.map(face => {
+                const isKnown = face.name !== null;
+                const confidence = Math.round(face.confidence * 100);
+                return `
+                    <div class="detected-face">
+                        <div class="face-icon ${isKnown ? 'known' : 'unknown'}">${isKnown ? '✓' : '?'}</div>
+                        <div class="face-info">
+                            <div class="face-name">${isKnown ? face.name : 'Unknown'}</div>
+                            <div class="face-confidence">${confidence}% confidence</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateRegisteredFacesList() {
+            if (registeredFaces.length === 0) {
+                elements.registeredFacesList.innerHTML = '<div class="no-faces">No faces registered</div>';
+                return;
+            }
+
+            elements.registeredFacesList.innerHTML = registeredFaces.map(face => {
+                const date = new Date(face.registeredAt);
+                return `
+                    <div class="registered-face">
+                        <div class="registered-face-info">
+                            <span class="registered-face-name">${face.name}</span>
+                            <span class="registered-face-date">${date.toLocaleDateString()}</span>
+                        </div>
+                        <button class="delete-btn" onclick="deleteFace('${face.name}')" title="Delete">✕</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function registerFace() {
+            const name = elements.faceNameInput.value.trim();
+            if (!name) {
+                showStatus('Please enter a name', 'error');
+                return;
+            }
+            if (isRegistering) return;
+
+            isRegistering = true;
+            elements.registerBtn.disabled = true;
+            elements.registerBtn.textContent = '...';
+            showStatus('Registering face...');
+            socket.emit('registerFace', { name });
+        }
+
+        function deleteFace(name) {
+            if (confirm(`Delete "${name}"?`)) {
+                socket.emit('deleteFace', { name });
             }
         }
 
@@ -539,13 +616,11 @@
         function loadCaptures() {
             fetch('/api/captures')
                 .then(res => res.json())
-                .then(data => {
-                    captures = data;
-                    updateCaptureGrid();
-                })
+                .then(data => { captures = data; updateCaptureGrid(); })
                 .catch(() => {});
         }
 
+        // Stream events
         elements.streamImg.onload = () => {
             streamLoaded = true;
             setStreamStatus('live');
@@ -553,14 +628,16 @@
         };
 
         elements.streamImg.onerror = () => {
-            if (!streamLoaded) {
-                setStreamStatus('reconnecting');
-            } else {
-                setStreamStatus('error');
-            }
+            setStreamStatus(streamLoaded ? 'error' : 'reconnecting');
             retryTimeout = setTimeout(reloadStream, 3000);
         };
 
+        // Enter key to register
+        elements.faceNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') registerFace();
+        });
+
+        // Init
         setConnectionStatus('connecting');
         setStreamStatus('reconnecting');
     </script>

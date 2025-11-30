@@ -13,13 +13,26 @@ import {
     cleanupDisconnectedClients,
     startCamera,
     stopCamera,
-    closeAllClients
+    closeAllClients,
+    getLatestFrame
 } from './camera';
 import { capturePhoto } from './capture';
+import {
+    initFaceRecognition,
+    detectFaces,
+    registerFace,
+    getRegisteredFaces,
+    deleteFace,
+    isReady as isFaceReady
+} from './faces';
 
 const app = express();
 const server = http.createServer(app);
 const io = new SocketIOServer(server);
+
+const FACE_DETECTION_INTERVAL = 1000;
+let faceDetectionTimer: NodeJS.Timeout | null = null;
+let lastDetectedFaces: { name: string | null; confidence: number }[] = [];
 
 ensureCapturesDir();
 
@@ -50,6 +63,8 @@ app.get('/stream.mjpg', (req: Request, res: Response) => {
         startCamera();
     }
 
+    startFaceDetection();
+
     const cleanup = () => {
         console.log('📹 Stream client disconnected');
         const state = getState();
@@ -58,6 +73,7 @@ app.get('/stream.mjpg', (req: Request, res: Response) => {
             const updated = getState();
             if (updated.clientCount === 0 && updated.streamingCamera) {
                 stopCamera();
+                stopFaceDetection();
             }
         }
     };
@@ -91,12 +107,51 @@ app.get('/api/captures', (_req: Request, res: Response) => {
     });
 });
 
+app.get('/api/faces', (_req: Request, res: Response) => {
+    res.json(getRegisteredFaces());
+});
+
 io.on('connection', (socket) => {
     console.log('✓ Control client connected:', socket.id);
+
+    socket.emit('facesDetected', lastDetectedFaces);
+    socket.emit('registeredFaces', getRegisteredFaces());
+    socket.emit('faceRecognitionReady', isFaceReady());
 
     socket.on('capture', () => {
         console.log('📸 Capture requested by', socket.id);
         capturePhoto(socket);
+    });
+
+    socket.on('registerFace', async (data: { name: string }) => {
+        console.log('🧠 Face registration requested for:', data.name);
+        
+        const frame = getLatestFrame();
+        if (!frame) {
+            socket.emit('faceRegistered', { success: false, error: 'No camera frame available' });
+            return;
+        }
+
+        const result = await registerFace(frame, data.name);
+        socket.emit('faceRegistered', result);
+        
+        if (result.success) {
+            io.emit('registeredFaces', getRegisteredFaces());
+        }
+    });
+
+    socket.on('deleteFace', (data: { name: string }) => {
+        console.log('🧠 Face deletion requested for:', data.name);
+        const success = deleteFace(data.name);
+        socket.emit('faceDeleted', { success, name: data.name });
+        
+        if (success) {
+            io.emit('registeredFaces', getRegisteredFaces());
+        }
+    });
+
+    socket.on('getRegisteredFaces', () => {
+        socket.emit('registeredFaces', getRegisteredFaces());
     });
 
     socket.on('getStreamStatus', () => {
@@ -113,6 +168,33 @@ io.on('connection', (socket) => {
     });
 });
 
+function startFaceDetection(): void {
+    if (faceDetectionTimer || !isFaceReady()) return;
+
+    console.log('🧠 Starting face detection');
+    faceDetectionTimer = setInterval(async () => {
+        const frame = getLatestFrame();
+        if (!frame) return;
+
+        try {
+            const faces = await detectFaces(frame);
+            lastDetectedFaces = faces.map(f => ({ name: f.name, confidence: f.confidence }));
+            io.emit('facesDetected', lastDetectedFaces);
+        } catch (err) {
+            // Ignore detection errors
+        }
+    }, FACE_DETECTION_INTERVAL);
+}
+
+function stopFaceDetection(): void {
+    if (faceDetectionTimer) {
+        console.log('🧠 Stopping face detection');
+        clearInterval(faceDetectionTimer);
+        faceDetectionTimer = null;
+        lastDetectedFaces = [];
+    }
+}
+
 function ensureCapturesDir(): void {
     try {
         if (!fs.existsSync(CAPTURES_DIR)) {
@@ -128,6 +210,7 @@ function ensureCapturesDir(): void {
 function gracefulShutdown(signal: string): void {
     console.log(`\n🛑 ${signal} received, shutting down...`);
 
+    stopFaceDetection();
     stopCamera();
     closeAllClients();
 
@@ -152,18 +235,24 @@ process.on('unhandledRejection', (reason) => {
     console.error('❌ Unhandled Rejection:', reason);
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-    console.log('==========================================');
-    console.log(`🎥 Pi Camera Server Running`);
-    console.log(`📡 http://<your-pi-ip>:${PORT}`);
-    console.log(`📹 Stream: http://<your-pi-ip>:${PORT}/stream.mjpg`);
-    console.log('==========================================');
-});
+async function main() {
+    await initFaceRecognition();
 
-server.on('error', (err: NodeJS.ErrnoException) => {
-    console.error('❌ Server error:', err);
-    if (err.code === 'EADDRINUSE') {
-        console.error(`Port ${PORT} is already in use`);
-        process.exit(1);
-    }
-});
+    server.listen(PORT, '0.0.0.0', () => {
+        console.log('==========================================');
+        console.log(`🎥 Pi Camera Server Running`);
+        console.log(`📡 http://<your-pi-ip>:${PORT}`);
+        console.log(`📹 Stream: http://<your-pi-ip>:${PORT}/stream.mjpg`);
+        console.log('==========================================');
+    });
+
+    server.on('error', (err: NodeJS.ErrnoException) => {
+        console.error('❌ Server error:', err);
+        if (err.code === 'EADDRINUSE') {
+            console.error(`Port ${PORT} is already in use`);
+            process.exit(1);
+        }
+    });
+}
+
+main();
